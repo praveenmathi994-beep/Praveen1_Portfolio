@@ -2,7 +2,7 @@
 
 Motion and video portfolio for Praveen. The home page uses a white intro hero, then follows the same section flow as a studio site: showreel zoom, client marquee, manifesto, work carousel, services, process, notes, and contact.
 
-## Run locally
+## Run locally ./
 
 ```bash
 npm install
