@@ -204,7 +204,7 @@ export function HeroShowreel() {
               key={slug}
               data-thumb
               className={`absolute overflow-hidden rounded-xl shadow-[0_12px_30px_rgba(0,0,0,0.12)] ${
-                index > 8 ? "hidden md:block" : ""
+                index > 8 || index === 2 ? "hidden md:block" : ""
               }`}
               style={{
                 top: layout.top,
@@ -246,10 +246,10 @@ export function HeroShowreel() {
         data-hero-copy
         className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"
       >
-        <h1 className="serif text-[clamp(2.6rem,7vw,6.6rem)] leading-[0.9] tracking-tight text-black">
+        <h1 className="serif text-[clamp(2.2rem,7vw,6.6rem)] leading-[0.9] tracking-tight text-black">
           hi, I&apos;m Praveen
         </h1>
-        <p className="serif mt-1 text-[clamp(3rem,8vw,7.4rem)] italic leading-[0.9] text-black">
+        <p className="serif mt-1 text-[clamp(2.15rem,8.2vw,7.4rem)] italic leading-[0.9] text-black">
           <span className="relative inline-grid justify-items-center" aria-live="polite">
             <span className="invisible col-start-1 row-start-1">Multi Media</span>
             <span className="col-start-1 row-start-1">{heroRoles[roleIndex]}</span>
