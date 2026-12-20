@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { heroThumbs } from "@/data/works";
@@ -25,6 +25,8 @@ const thumbLayout = [
   { top: "68%", right: "19%", rotate: 3, size: 70 },
 ];
 
+const heroRoles = ["Motion", "Multi Media", "Graphics"];
+
 const sparks = [
   { top: "22%", left: "28%" },
   { top: "38%", left: "22%" },
@@ -36,6 +38,18 @@ const sparks = [
 
 export function HeroShowreel() {
   const root = useRef<HTMLElement>(null);
+  const [roleIndex, setRoleIndex] = useState(0);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const id = window.setInterval(() => {
+      setRoleIndex((value) => (value + 1) % heroRoles.length);
+    }, 1000);
+
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const section = root.current;
@@ -236,7 +250,10 @@ export function HeroShowreel() {
           hi, I&apos;m Praveen
         </h1>
         <p className="serif mt-1 text-[clamp(3rem,8vw,7.4rem)] italic leading-[0.9] text-black">
-          Creative
+          <span className="relative inline-grid justify-items-center" aria-live="polite">
+            <span className="invisible col-start-1 row-start-1">Multi Media</span>
+            <span className="col-start-1 row-start-1">{heroRoles[roleIndex]}</span>
+          </span>
           <br />
           Designer
         </p>
