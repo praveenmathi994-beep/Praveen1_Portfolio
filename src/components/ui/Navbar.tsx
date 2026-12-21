@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const links = [
-  { href: "/#services", label: "Services" },
+  { href: "/#about", label: "About me" },
   { href: "/works", label: "Works" },
-  { href: "/#process", label: "Process" },
-  { href: "/#notes", label: "Notes" },
+  { href: "/#contact", label: "Contact me" },
 ];
 
 export function Navbar() {
@@ -41,10 +40,10 @@ export function Navbar() {
           </nav>
           <div className="flex items-center gap-3">
             <Link
-              href="/#contact"
-              className="rounded-full bg-black px-4 py-2 text-sm text-white"
+              href="/resume"
+              className="rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_rgba(255,77,28,0.28)]"
             >
-              Grow your brand
+              Resume
             </Link>
             <button
               type="button"
@@ -68,10 +67,10 @@ export function Navbar() {
             praveen
           </Link>
           <Link
-            href="/#contact"
-            className="rounded-full bg-[var(--mint)] px-4 py-2 text-sm text-[var(--green)]"
+            href="/resume"
+            className="rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white"
           >
-            Let&apos;s talk
+            Resume
           </Link>
           <button
             type="button"
@@ -98,8 +97,12 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link href="/#contact" onClick={() => setOpen(false)}>
-              Contact
+            <Link
+              href="/resume"
+              onClick={() => setOpen(false)}
+              className="text-[var(--brand)]"
+            >
+              Resume
             </Link>
           </div>
         </div>

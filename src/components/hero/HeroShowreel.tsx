@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { heroThumbs } from "@/data/works";
@@ -39,6 +40,7 @@ const sparks = [
 export function HeroShowreel() {
   const root = useRef<HTMLElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
+  const [reelMuted, setReelMuted] = useState(false);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,7 +48,7 @@ export function HeroShowreel() {
 
     const id = window.setInterval(() => {
       setRoleIndex((value) => (value + 1) % heroRoles.length);
-    }, 1000);
+    }, 2000);
 
     return () => window.clearInterval(id);
   }, []);
@@ -61,6 +63,8 @@ export function HeroShowreel() {
     const glow = section.querySelector<HTMLElement>("[data-glow]");
     const reel = section.querySelector<HTMLElement>("[data-reel]");
     const sparksEls = section.querySelectorAll<HTMLElement>("[data-spark]");
+    const portrait = section.querySelector<HTMLElement>("[data-portrait]");
+    const cue = section.querySelector<HTMLElement>("[data-scroll-cue]");
     const video = section.querySelector<HTMLVideoElement>("[data-reel-video]");
 
     const inset = () => (window.innerWidth < 768 ? 10 : 16);
@@ -100,6 +104,8 @@ export function HeroShowreel() {
       });
 
       tl.to(copy, { y: -80, opacity: 0, duration: 0.24 }, 0.1)
+        .to(cue, { opacity: 0, duration: 0.16 }, 0.08)
+        .to(portrait, { opacity: 0, duration: 0.22 }, 0.1)
         .to(sparksEls, { opacity: 0, duration: 0.2 }, 0.1)
         .to(
           thumbs,
@@ -163,7 +169,12 @@ export function HeroShowreel() {
 
       window.addEventListener("mousemove", onMove);
       const playReel = () => {
-        void video?.play().catch(() => undefined);
+        if (!video) return;
+        void video.play().catch(() => {
+          video.muted = true;
+          setReelMuted(true);
+          void video.play().catch(() => undefined);
+        });
       };
       ScrollTrigger.create({
         trigger: section,
@@ -185,9 +196,15 @@ export function HeroShowreel() {
       );
       loopObserver.observe(section);
 
+      const syncMute = () => {
+        if (video) setReelMuted(video.muted);
+      };
+      video?.addEventListener("volumechange", syncMute);
+
       return () => {
         window.removeEventListener("mousemove", onMove);
         loopObserver.disconnect();
+        video?.removeEventListener("volumechange", syncMute);
       };
     }, section);
 
@@ -196,7 +213,14 @@ export function HeroShowreel() {
 
   return (
     <section ref={root} className="relative h-screen overflow-hidden bg-[var(--bg-hero)] grain">
-      <div className="absolute inset-0">
+      <img
+        data-portrait
+        src="/images/profile-cutout.png"
+        alt=""
+        className="pointer-events-none absolute top-1/2 left-1/2 z-[1] h-[86vh] w-auto max-w-none -translate-x-1/2 -translate-y-[46%] object-contain opacity-[0.42] mix-blend-multiply"
+      />
+
+      <div className="absolute inset-0 z-[2]">
         {heroThumbs.map((slug, index) => {
           const layout = thumbLayout[index];
           return (
@@ -249,14 +273,35 @@ export function HeroShowreel() {
         <h1 className="serif text-[clamp(2.2rem,7vw,6.6rem)] leading-[0.9] tracking-tight text-black">
           hi, I&apos;m Praveen
         </h1>
-        <p className="serif mt-1 text-[clamp(2.15rem,8.2vw,7.4rem)] italic leading-[0.9] text-black">
+        <p className="serif mt-3 text-[clamp(2.15rem,8.2vw,7.4rem)] italic leading-[0.9] text-black">
           <span className="relative inline-grid justify-items-center" aria-live="polite">
             <span className="invisible col-start-1 row-start-1">Multi Media</span>
-            <span className="col-start-1 row-start-1">{heroRoles[roleIndex]}</span>
+            <span className="col-start-1 row-start-1">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={heroRoles[roleIndex]}
+                  className="role-block not-italic"
+                  initial={{ opacity: 0, y: 18, rotateX: -50, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -16, rotateX: 40, filter: "blur(8px)" }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {heroRoles[roleIndex]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
           </span>
           <br />
           Designer
         </p>
+      </div>
+
+      <div
+        data-scroll-cue
+        className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center gap-2 text-sm tracking-[0.22em] text-neutral-600 uppercase"
+      >
+        <span>Scroll down</span>
+        <span className="scroll-cue text-lg text-[var(--brand)]">↓</span>
       </div>
 
       <div
@@ -271,10 +316,11 @@ export function HeroShowreel() {
         >
           <video
             data-reel-video
+            data-audio-video
             className="h-full w-full object-cover"
             src={mediaUrl("full", "main-showreel-2026")}
             poster={mediaUrl("posters", "main-showreel-2026")}
-            muted
+            muted={false}
             loop
             playsInline
             preload="auto"
@@ -282,22 +328,30 @@ export function HeroShowreel() {
           <button
             type="button"
             className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-black/70 text-white"
-            aria-label="Unmute showreel"
+            aria-label={reelMuted ? "Unmute showreel" : "Mute showreel"}
             onClick={(event) => {
               const button = event.currentTarget;
               const reelVideo = button.parentElement?.querySelector("video");
               if (!reelVideo) return;
-              reelVideo.muted = !reelVideo.muted;
-              button.setAttribute(
-                "aria-label",
-                reelVideo.muted ? "Unmute showreel" : "Mute showreel",
-              );
+              const nextMuted = !reelVideo.muted;
+              reelVideo.muted = nextMuted;
+              reelVideo.dataset.userMuted = nextMuted ? "true" : "false";
+              setReelMuted(nextMuted);
+              if (!nextMuted) void reelVideo.play().catch(() => undefined);
             }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M4 10v4h3l4 3V7L7 10H4Z" fill="currentColor" />
-              <path d="m16 10 4 4m0-4-4 4" stroke="currentColor" strokeWidth="1.8" />
-            </svg>
+            {reelMuted ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M4 10v4h3l4 3V7L7 10H4Z" fill="currentColor" />
+                <path d="m16 10 4 4m0-4-4 4" stroke="currentColor" strokeWidth="1.8" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M4 10v4h3l4 3V7L7 10H4Z" fill="currentColor" />
+                <path d="M16 9.5a4 4 0 0 1 0 5" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M18.5 7a7 7 0 0 1 0 10" stroke="currentColor" strokeWidth="1.8" />
+              </svg>
+            )}
           </button>
         </div>
       </div>

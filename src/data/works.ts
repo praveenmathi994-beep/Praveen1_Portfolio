@@ -1,17 +1,17 @@
 import { mediaUrl } from "@/lib/media";
 
 export const categories = [
-  "Featured",
   "2D Explainers",
   "SaaS Animations",
-  "Reels",
   "Podcast Edits",
-  "AI",
-  "For Loop Showup",
+  "Documentaries",
+  "AI Videos",
+  "Reels",
+  "Graphic Designs",
 ] as const;
 
 export type Category = (typeof categories)[number];
-export type WorkCategory = Exclude<Category, "Featured">;
+export type WorkCategory = Category;
 
 export type Work = {
   slug: string;
@@ -63,6 +63,21 @@ export const works: Work[] = [
     description: "A compact animation test focused on shape, rhythm, and finish.",
   },
   {
+    slug: "cruel-intern",
+    title: "Cruel Intern",
+    category: "2D Explainers",
+    client: "For Loop Showup",
+    description: "A character-led short with comic timing and a sharp visual punchline.",
+    featured: true,
+  },
+  {
+    slug: "for-loop-showup",
+    title: "For Loop Showup",
+    category: "2D Explainers",
+    client: "For Loop Showup",
+    description: "A short ident that introduces the show with speed and personality.",
+  },
+  {
     slug: "branding-beez",
     title: "Branding Beez",
     category: "SaaS Animations",
@@ -109,14 +124,6 @@ export const works: Work[] = [
     vertical: true,
   },
   {
-    slug: "koerner-podcast",
-    title: "The Koerner Podcast",
-    category: "Reels",
-    client: "Koerner",
-    description: "A podcast reel that keeps the conversation moving without losing the point.",
-    vertical: true,
-  },
-  {
     slug: "higgsfield",
     title: "Higgsfield",
     category: "Reels",
@@ -149,6 +156,14 @@ export const works: Work[] = [
     featured: true,
   },
   {
+    slug: "koerner-podcast",
+    title: "The Koerner Podcast",
+    category: "Podcast Edits",
+    client: "Koerner",
+    description: "A podcast reel that keeps the conversation moving without losing the point.",
+    vertical: true,
+  },
+  {
     slug: "podcast-video-1",
     title: "Podcast Edit 01",
     category: "Podcast Edits",
@@ -165,25 +180,10 @@ export const works: Work[] = [
   {
     slug: "coke-ad",
     title: "Coke Ad",
-    category: "AI",
+    category: "AI Videos",
     client: "Concept",
     description: "An AI-assisted commercial concept with cinematic product motion.",
     featured: true,
-  },
-  {
-    slug: "cruel-intern",
-    title: "Cruel Intern",
-    category: "For Loop Showup",
-    client: "For Loop Showup",
-    description: "A character-led short with comic timing and a sharp visual punchline.",
-    featured: true,
-  },
-  {
-    slug: "for-loop-showup",
-    title: "For Loop Showup",
-    category: "For Loop Showup",
-    client: "For Loop Showup",
-    description: "A short ident that introduces the show with speed and personality.",
   },
 ];
 
@@ -227,4 +227,8 @@ export function workMedia(work: Work) {
 
 export function getWork(slug: string) {
   return works.find((work) => work.slug === slug);
+}
+
+export function worksByCategory(category: Category) {
+  return works.filter((work) => work.category === category);
 }

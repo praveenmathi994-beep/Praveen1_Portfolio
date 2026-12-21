@@ -36,10 +36,16 @@ export function Footer() {
           <h2 className="text-sm font-medium">Company</h2>
           <ul className="mt-3 space-y-2 text-sm text-neutral-600">
             <li>
+              <Link href="/#about">About me</Link>
+            </li>
+            <li>
               <Link href="/works">Works</Link>
             </li>
             <li>
-              <Link href="/#notes">Notes</Link>
+              <Link href="/#contact">Contact me</Link>
+            </li>
+            <li>
+              <Link href="/resume">Resume</Link>
             </li>
             <li>
               <a href="mailto:hello@praveen.studio">hello@praveen.studio</a>
