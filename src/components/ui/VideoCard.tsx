@@ -43,7 +43,7 @@ export function VideoCard({
   poster,
   title,
   className = "",
-  mutedDefault = true,
+  mutedDefault = false,
   showUnmute = true,
   playFullOnClick = false,
 }: VideoCardProps) {
@@ -84,7 +84,9 @@ export function VideoCard({
     if (!video) return;
     if (playFullOnClick) setPlayingFull(true);
     video.dataset.userPlayed = "true";
-    video.muted = muted;
+    const userMuted = video.dataset.userMuted === "true";
+    video.muted = userMuted;
+    setMuted(userMuted);
     void video.play().catch(() => {
       video.muted = true;
       setMuted(true);
@@ -129,7 +131,9 @@ export function VideoCard({
           type="button"
           className="absolute right-3 bottom-3 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white"
           aria-label={muted ? `Unmute ${title}` : `Mute ${title}`}
-          onClick={() => {
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
             const video = ref.current;
             if (!video) return;
             const nextMuted = !video.muted;

@@ -93,7 +93,6 @@ export function WorksSection() {
                             src={media.src}
                             poster={media.poster}
                             title={work.title}
-                            mutedDefault
                             className={`overflow-hidden rounded-[24px] ${
                               work.vertical ? "aspect-[9/16] max-h-[720px]" : "aspect-video"
                             }`}
