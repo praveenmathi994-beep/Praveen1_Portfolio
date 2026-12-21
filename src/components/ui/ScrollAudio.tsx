@@ -3,86 +3,57 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-function visibleScore(video: HTMLVideoElement) {
-  const rect = video.getBoundingClientRect();
-  if (rect.height < 8 || rect.width < 8) return 0;
-  const style = window.getComputedStyle(video);
-  if (style.visibility === "hidden" || Number(style.opacity) < 0.15) return 0;
+function reelIsVisible(video: HTMLVideoElement) {
   const parent = video.parentElement;
-  if (parent) {
-    const parentStyle = window.getComputedStyle(parent);
-    if (Number(parentStyle.opacity) < 0.15) return 0;
-  }
+  if (!parent) return false;
+  if (Number(getComputedStyle(parent).opacity) < 0.35) return false;
+  const rect = video.getBoundingClientRect();
   const visible =
     Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
-  return Math.max(0, visible) / Math.min(rect.height, window.innerHeight);
+  return visible > 80;
 }
 
 export function ScrollAudio() {
   const pathname = usePathname();
 
   useEffect(() => {
-    let unlocked = false;
-    let audioBlocked = false;
-
     const videos = () =>
       Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-audio-video]"));
 
-    const playShowreel = (video: HTMLVideoElement) => {
-      if (video.dataset.userMuted === "true") {
-        video.muted = true;
-        if (video.paused) void video.play().catch(() => undefined);
-        return;
-      }
-
-      const allowAudio = unlocked || !audioBlocked;
-      video.muted = !allowAudio;
-      void video.play().catch(() => {
-        audioBlocked = true;
-        video.muted = true;
-        void video.play().catch(() => undefined);
-      });
-    };
-
     const sync = () => {
-      const list = videos();
-      let best: HTMLVideoElement | null = null;
-      let bestScore = 0.42;
+      for (const video of videos()) {
+        const visible = reelIsVisible(video);
+        const userMuted = video.dataset.userMuted === "true";
 
-      for (const video of list) {
-        const score = visibleScore(video);
-        if (score > bestScore) {
-          bestScore = score;
-          best = video;
-        }
-      }
-
-      for (const video of list) {
-        if (video !== best) {
+        if (!visible) {
           video.muted = true;
           continue;
         }
-        playShowreel(video);
+
+        video.volume = 1;
+        video.muted = userMuted;
+        void video.play().catch(() => {
+          video.muted = true;
+          void video.play().catch(() => undefined);
+        });
       }
     };
 
-    const unlock = () => {
-      unlocked = true;
-      audioBlocked = false;
-      sync();
-    };
-
     sync();
-    window.addEventListener("pointerdown", unlock);
-    window.addEventListener("keydown", unlock);
+    window.addEventListener("pointerdown", sync);
+    window.addEventListener("keydown", sync);
     window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("wheel", sync, { passive: true });
+    window.addEventListener("touchmove", sync, { passive: true });
     window.addEventListener("resize", sync);
-    const id = window.setInterval(sync, 220);
+    const id = window.setInterval(sync, 180);
 
     return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+      window.removeEventListener("pointerdown", sync);
+      window.removeEventListener("keydown", sync);
       window.removeEventListener("scroll", sync);
+      window.removeEventListener("wheel", sync);
+      window.removeEventListener("touchmove", sync);
       window.removeEventListener("resize", sync);
       window.clearInterval(id);
     };

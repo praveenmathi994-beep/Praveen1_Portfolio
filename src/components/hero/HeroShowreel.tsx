@@ -41,7 +41,7 @@ const sparks = [
 export function HeroShowreel() {
   const root = useRef<HTMLElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
-  const [reelMuted, setReelMuted] = useState(false);
+  const [reelMuted, setReelMuted] = useState(true);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -69,10 +69,16 @@ export function HeroShowreel() {
     const cue = section.querySelector<HTMLElement>("[data-scroll-cue]");
     const video = section.querySelector<HTMLVideoElement>("[data-reel-video]");
 
+    const reelVisible = () =>
+      Boolean(reel && Number(getComputedStyle(reel).opacity) > 0.35);
+
     const playReel = () => {
       if (!video) return;
       const userMuted = video.dataset.userMuted === "true";
-      video.muted = userMuted;
+      const shouldUnmute = reelVisible() && !userMuted;
+      video.volume = 1;
+      video.muted = !shouldUnmute;
+      setReelMuted((current) => (current === video.muted ? current : video.muted));
       void video.play().catch(() => {
         video.muted = true;
         setReelMuted(true);
@@ -183,12 +189,16 @@ export function HeroShowreel() {
       };
 
       window.addEventListener("mousemove", onMove);
+      window.addEventListener("scroll", playReel, { passive: true });
+      window.addEventListener("wheel", playReel, { passive: true });
+      window.addEventListener("touchmove", playReel, { passive: true });
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
         end: "+=20%",
         onEnter: playReel,
         onEnterBack: playReel,
+        onUpdate: playReel,
       });
 
       const loops = section.querySelectorAll<HTMLVideoElement>("[data-hero-loop]");
@@ -212,6 +222,9 @@ export function HeroShowreel() {
 
       return () => {
         window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("scroll", playReel);
+        window.removeEventListener("wheel", playReel);
+        window.removeEventListener("touchmove", playReel);
         loopObserver.disconnect();
         video?.removeEventListener("volumechange", syncMute);
       };
@@ -341,7 +354,7 @@ export function HeroShowreel() {
             className="h-full w-full object-cover"
             src={mediaUrl("full", "main-showreel-2026")}
             poster={mediaUrl("posters", "main-showreel-2026")}
-            muted={false}
+            muted={reelMuted}
             loop
             playsInline
             autoPlay

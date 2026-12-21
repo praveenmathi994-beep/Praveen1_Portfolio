@@ -26,8 +26,9 @@ export function PauseOnScroll() {
 
       const reel = hero.querySelector<HTMLVideoElement>("[data-reel-video]");
       const reelBox = reel?.parentElement;
-      if (reel && reelBox && Number(getComputedStyle(reelBox).opacity) > 0.4) {
-        if (reel.dataset.userMuted !== "true") reel.muted = false;
+      if (reel && reelBox && Number(getComputedStyle(reelBox).opacity) > 0.35) {
+        reel.volume = 1;
+        reel.muted = reel.dataset.userMuted === "true";
         void reel.play().catch(() => {
           reel.muted = true;
           void reel.play().catch(() => undefined);
