@@ -23,9 +23,26 @@ export function ScrollAudio() {
 
   useEffect(() => {
     let unlocked = false;
+    let audioBlocked = false;
 
     const videos = () =>
       Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-audio-video]"));
+
+    const playShowreel = (video: HTMLVideoElement) => {
+      if (video.dataset.userMuted === "true") {
+        video.muted = true;
+        if (video.paused) void video.play().catch(() => undefined);
+        return;
+      }
+
+      const allowAudio = unlocked || !audioBlocked;
+      video.muted = !allowAudio;
+      void video.play().catch(() => {
+        audioBlocked = true;
+        video.muted = true;
+        void video.play().catch(() => undefined);
+      });
+    };
 
     const sync = () => {
       const list = videos();
@@ -33,7 +50,6 @@ export function ScrollAudio() {
       let bestScore = 0.42;
 
       for (const video of list) {
-        if (video.dataset.userMuted === "true") continue;
         const score = visibleScore(video);
         if (score > bestScore) {
           bestScore = score;
@@ -42,37 +58,21 @@ export function ScrollAudio() {
       }
 
       for (const video of list) {
-        const shouldHear =
-          unlocked && video === best && video.dataset.userMuted !== "true";
-        video.muted = !shouldHear;
-        if (shouldHear && video.dataset.clickPlay !== undefined && video.paused) {
+        if (video !== best) {
           video.muted = true;
-        } else if (shouldHear) {
-          void video.play().catch(() => undefined);
+          continue;
         }
+        playShowreel(video);
       }
     };
 
     const unlock = () => {
       unlocked = true;
+      audioBlocked = false;
       sync();
     };
 
-    const tryStart = () => {
-      unlocked = true;
-      sync();
-      const active = videos().find((video) => !video.muted);
-      if (active) {
-        void active.play().catch(() => {
-          unlocked = false;
-          videos().forEach((video) => {
-            video.muted = true;
-          });
-        });
-      }
-    };
-
-    tryStart();
+    sync();
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
     window.addEventListener("scroll", sync, { passive: true });

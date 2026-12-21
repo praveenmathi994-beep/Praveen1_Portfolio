@@ -8,6 +8,7 @@ export function PauseOnScroll() {
 
     const pauseAll = () => {
       document.querySelectorAll("video").forEach((video) => {
+        if (video.hasAttribute("data-reel-video")) return;
         if (!video.paused) video.pause();
       });
     };
@@ -26,7 +27,11 @@ export function PauseOnScroll() {
       const reel = hero.querySelector<HTMLVideoElement>("[data-reel-video]");
       const reelBox = reel?.parentElement;
       if (reel && reelBox && Number(getComputedStyle(reelBox).opacity) > 0.4) {
-        void reel.play().catch(() => undefined);
+        if (reel.dataset.userMuted !== "true") reel.muted = false;
+        void reel.play().catch(() => {
+          reel.muted = true;
+          void reel.play().catch(() => undefined);
+        });
       }
     };
 

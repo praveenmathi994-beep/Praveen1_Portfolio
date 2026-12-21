@@ -69,6 +69,17 @@ export function HeroShowreel() {
     const cue = section.querySelector<HTMLElement>("[data-scroll-cue]");
     const video = section.querySelector<HTMLVideoElement>("[data-reel-video]");
 
+    const playReel = () => {
+      if (!video) return;
+      const userMuted = video.dataset.userMuted === "true";
+      video.muted = userMuted;
+      void video.play().catch(() => {
+        video.muted = true;
+        setReelMuted(true);
+        void video.play().catch(() => undefined);
+      });
+    };
+
     const inset = () => (window.innerWidth < 768 ? 10 : 16);
     const fullWidth = () => document.documentElement.clientWidth - inset() * 2;
     const fullHeight = () => document.documentElement.clientHeight - inset() * 2;
@@ -81,6 +92,7 @@ export function HeroShowreel() {
         y: 0,
         autoAlpha: 1,
       });
+      playReel();
       return;
     }
 
@@ -106,7 +118,7 @@ export function HeroShowreel() {
       });
 
       tl.to(copy, { y: -80, opacity: 0, duration: 0.24 }, 0.1)
-        .to(bar, { opacity: 0, duration: 0.16 }, 0.08)
+        .to(bar, { autoAlpha: 0, duration: 0.16 }, 0.08)
         .to(cue, { opacity: 0, duration: 0.16 }, 0.08)
         .to(portrait, { opacity: 0, duration: 0.22 }, 0.1)
         .to(sparksEls, { opacity: 0, duration: 0.2 }, 0.1)
@@ -171,14 +183,6 @@ export function HeroShowreel() {
       };
 
       window.addEventListener("mousemove", onMove);
-      const playReel = () => {
-        if (!video) return;
-        void video.play().catch(() => {
-          video.muted = true;
-          setReelMuted(true);
-          void video.play().catch(() => undefined);
-        });
-      };
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
@@ -194,6 +198,8 @@ export function HeroShowreel() {
             if (entry.isIntersecting) void loop.play().catch(() => undefined);
             else loop.pause();
           });
+          if (entry.isIntersecting) playReel();
+          else video?.pause();
         },
         { threshold: 0.15 },
       );
@@ -324,7 +330,7 @@ export function HeroShowreel() {
         className="pointer-events-none absolute inset-x-0 bottom-[-10%] h-[55%] bg-[radial-gradient(ellipse_at_center,rgba(255,92,48,0.85)_0%,rgba(255,120,70,0.35)_38%,transparent_70%)]"
       />
 
-      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+      <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center">
         <div
           data-reel
           className="pointer-events-auto relative overflow-hidden rounded-[28px] bg-black opacity-0 shadow-[0_30px_80px_rgba(0,0,0,0.25)]"
@@ -338,13 +344,16 @@ export function HeroShowreel() {
             muted={false}
             loop
             playsInline
+            autoPlay
             preload="auto"
           />
           <button
             type="button"
-            className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-black/70 text-white"
+            className="absolute top-4 right-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/70 text-white"
             aria-label={reelMuted ? "Unmute showreel" : "Mute showreel"}
             onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
               const button = event.currentTarget;
               const reelVideo = button.parentElement?.querySelector("video");
               if (!reelVideo) return;
