@@ -1,3 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
-*.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# Original masters stay in Git LFS. Web-ready public/media mp4s must be real files
+# so Vercel can serve them without pulling LFS objects.
+videos/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
