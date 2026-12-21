@@ -1,4 +1,5 @@
 import { BlurHeading } from "@/components/ui/BlurHeading";
+import { contactEmail, contactPhone, contactPhoneHref } from "@/lib/contact";
 
 export function ContactCTA() {
   return (
@@ -11,7 +12,7 @@ export function ContactCTA() {
           Get in touch
         </BlurHeading>
         <a
-          href="mailto:hello@praveen.studio"
+          href={`mailto:${contactEmail}`}
           className="mt-10 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-medium tracking-[0.16em] text-black uppercase"
         >
           Get in touch
@@ -19,6 +20,11 @@ export function ContactCTA() {
             →
           </span>
         </a>
+        <p className="mt-6 text-sm text-white/90">
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          <span className="mx-3">·</span>
+          <a href={contactPhoneHref}>{contactPhone}</a>
+        </p>
       </div>
     </section>
   );

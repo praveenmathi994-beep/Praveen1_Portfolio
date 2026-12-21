@@ -45,7 +45,9 @@ export function ScrollAudio() {
         const shouldHear =
           unlocked && video === best && video.dataset.userMuted !== "true";
         video.muted = !shouldHear;
-        if (shouldHear) {
+        if (shouldHear && video.dataset.clickPlay !== undefined && video.paused) {
+          video.muted = true;
+        } else if (shouldHear) {
           void video.play().catch(() => undefined);
         }
       }

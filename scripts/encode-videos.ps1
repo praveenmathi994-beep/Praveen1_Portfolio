@@ -32,7 +32,9 @@ $map = @(
   @{ Src = "SAAS Animations\BB Out 2.mp4"; Slug = "bb-out-2" },
   @{ Src = "SAAS Animations\Branding Beez Motion Graphics 004.mp4"; Slug = "branding-beez" },
   @{ Src = "SAAS Animations\GO KACHERI LOGO 01.mp4"; Slug = "go-kacheri-logo" },
-  @{ Src = "SAAS Animations\Hook Part.mp4"; Slug = "hook-part" }
+  @{ Src = "SAAS Animations\Hook Part.mp4"; Slug = "hook-part" },
+  @{ Src = "Documentry\1.mp4"; Slug = "documentary-01" },
+  @{ Src = "Documentry\2.mp4"; Slug = "documentary-02" }
 )
 
 foreach ($item in $map) {

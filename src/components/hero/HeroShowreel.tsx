@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { heroThumbs } from "@/data/works";
+import { resumeFileName, resumeHref } from "@/lib/contact";
 import { mediaUrl } from "@/lib/media";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -60,6 +61,7 @@ export function HeroShowreel() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const thumbs = section.querySelectorAll<HTMLElement>("[data-thumb]");
     const copy = section.querySelector<HTMLElement>("[data-hero-copy]");
+    const bar = section.querySelector<HTMLElement>("[data-hero-bar]");
     const glow = section.querySelector<HTMLElement>("[data-glow]");
     const reel = section.querySelector<HTMLElement>("[data-reel]");
     const sparksEls = section.querySelectorAll<HTMLElement>("[data-spark]");
@@ -104,6 +106,7 @@ export function HeroShowreel() {
       });
 
       tl.to(copy, { y: -80, opacity: 0, duration: 0.24 }, 0.1)
+        .to(bar, { opacity: 0, duration: 0.16 }, 0.08)
         .to(cue, { opacity: 0, duration: 0.16 }, 0.08)
         .to(portrait, { opacity: 0, duration: 0.22 }, 0.1)
         .to(sparksEls, { opacity: 0, duration: 0.2 }, 0.1)
@@ -217,7 +220,7 @@ export function HeroShowreel() {
         data-portrait
         src="/images/profile-cutout.png"
         alt=""
-        className="pointer-events-none absolute top-1/2 left-1/2 z-[1] h-[86vh] w-auto max-w-none -translate-x-1/2 -translate-y-[46%] object-contain opacity-[0.42] mix-blend-multiply"
+        className="pointer-events-none absolute top-1/2 left-1/2 z-[1] h-[78vh] w-auto max-w-none -translate-x-1/2 -translate-y-[42%] object-contain opacity-[0.18] mix-blend-multiply"
       />
 
       <div className="absolute inset-0 z-[2]">
@@ -246,7 +249,6 @@ export function HeroShowreel() {
                 muted
                 loop
                 playsInline
-                autoPlay
                 preload="metadata"
                 data-hero-loop
               />
@@ -267,24 +269,37 @@ export function HeroShowreel() {
       </div>
 
       <div
+        data-hero-bar
+        className="absolute inset-x-0 top-0 z-30 flex items-center justify-end px-5 py-5 md:px-8"
+      >
+        <a
+          href={resumeHref}
+          download={resumeFileName}
+          className="rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white shadow-[0_8px_20px_rgba(255,77,28,0.28)]"
+        >
+          Resume
+        </a>
+      </div>
+
+      <div
         data-hero-copy
         className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center"
       >
-        <h1 className="serif text-[clamp(2.2rem,7vw,6.6rem)] leading-[0.9] tracking-tight text-black">
+        <h1 className="serif text-[clamp(2rem,6.2vw,5.6rem)] leading-[0.9] tracking-tight text-black">
           hi, I&apos;m Praveen
         </h1>
-        <p className="serif mt-3 text-[clamp(2.15rem,8.2vw,7.4rem)] italic leading-[0.9] text-black">
+        <p className="serif mt-1 text-[clamp(1.9rem,6.8vw,6.1rem)] italic leading-[0.9] text-black">
           <span className="relative inline-grid justify-items-center" aria-live="polite">
             <span className="invisible col-start-1 row-start-1">Multi Media</span>
             <span className="col-start-1 row-start-1">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={heroRoles[roleIndex]}
-                  className="role-block not-italic"
-                  initial={{ opacity: 0, y: 18, rotateX: -50, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -16, rotateX: 40, filter: "blur(8px)" }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-block text-[#c46a4a]"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {heroRoles[roleIndex]}
                 </motion.span>

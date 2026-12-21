@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter, Oswald } from "next/font/google";
 import { Providers } from "@/components/Providers";
-import { Navbar } from "@/components/ui/Navbar";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,10 +38,7 @@ export default function RootLayout({
         className={`${inter.variable} ${instrument.variable} ${oswald.variable} antialiased`}
         suppressHydrationWarning
       >
-        <Providers>
-          <Navbar />
-          {children}
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

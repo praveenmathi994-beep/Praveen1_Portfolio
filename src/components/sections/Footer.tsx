@@ -2,6 +2,13 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import {
+  contactEmail,
+  contactPhone,
+  contactPhoneHref,
+  resumeFileName,
+  resumeHref,
+} from "@/lib/contact";
 
 export function Footer() {
   const [sent, setSent] = useState(false);
@@ -22,13 +29,13 @@ export function Footer() {
           <h2 className="text-sm font-medium">Services</h2>
           <ul className="mt-3 space-y-2 text-sm text-neutral-600">
             <li>
-              <Link href="/#services">2D Explainers & SaaS</Link>
+              <Link href="/#works">2D Explainers & SaaS</Link>
             </li>
             <li>
-              <Link href="/#services">Podcasts & Reels</Link>
+              <Link href="/#works">Podcasts & Reels</Link>
             </li>
             <li>
-              <Link href="/#services">AI Creatives</Link>
+              <Link href="/#works">AI Creatives</Link>
             </li>
           </ul>
         </div>
@@ -39,16 +46,21 @@ export function Footer() {
               <Link href="/#about">About me</Link>
             </li>
             <li>
-              <Link href="/works">Works</Link>
+              <Link href="/#works">Works</Link>
             </li>
             <li>
               <Link href="/#contact">Contact me</Link>
             </li>
             <li>
-              <Link href="/resume">Resume</Link>
+              <a href={resumeHref} download={resumeFileName}>
+                Resume
+              </a>
             </li>
             <li>
-              <a href="mailto:hello@praveen.studio">hello@praveen.studio</a>
+              <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+            </li>
+            <li>
+              <a href={contactPhoneHref}>{contactPhone}</a>
             </li>
           </ul>
         </div>

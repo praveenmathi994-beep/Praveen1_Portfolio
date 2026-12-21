@@ -29,6 +29,14 @@ function MuteIcon({ muted }: { muted: boolean }) {
   );
 }
 
+function PlayIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M8 5.5v13l11-6.5L8 5.5Z" />
+    </svg>
+  );
+}
+
 export function VideoCard({
   src,
   loopSrc,
@@ -38,10 +46,10 @@ export function VideoCard({
   mutedDefault = true,
   showUnmute = true,
   playFullOnClick = false,
-  audioOnScroll = false,
 }: VideoCardProps) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(audioOnScroll ? false : mutedDefault);
+  const [muted, setMuted] = useState(mutedDefault);
+  const [playing, setPlaying] = useState(false);
   const [playingFull, setPlayingFull] = useState(false);
   const currentSrc = playingFull || !loopSrc ? src : loopSrc;
 
@@ -49,33 +57,40 @@ export function VideoCard({
     const video = ref.current;
     if (!video) return;
 
-    const playSafe = () => {
-      void video.play().catch(() => {
-        video.muted = true;
-        setMuted(true);
-        void video.play().catch(() => undefined);
-      });
-    };
+    const syncPlaying = () => setPlaying(!video.paused);
+    const syncMute = () => setMuted(video.muted);
+    video.addEventListener("play", syncPlaying);
+    video.addEventListener("pause", syncPlaying);
+    video.addEventListener("volumechange", syncMute);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) playSafe();
-        else video.pause();
+        if (!entry.isIntersecting) video.pause();
       },
       { threshold: 0.15 },
     );
-
-    const syncMute = () => setMuted(video.muted);
-    video.addEventListener("volumechange", syncMute);
-    video.addEventListener("loadeddata", playSafe);
     observer.observe(video);
-    playSafe();
+
     return () => {
       observer.disconnect();
+      video.removeEventListener("play", syncPlaying);
+      video.removeEventListener("pause", syncPlaying);
       video.removeEventListener("volumechange", syncMute);
-      video.removeEventListener("loadeddata", playSafe);
     };
-  }, [playingFull, currentSrc]);
+  }, [currentSrc]);
+
+  const startPlayback = () => {
+    const video = ref.current;
+    if (!video) return;
+    if (playFullOnClick) setPlayingFull(true);
+    video.dataset.userPlayed = "true";
+    video.muted = muted;
+    void video.play().catch(() => {
+      video.muted = true;
+      setMuted(true);
+      void video.play().catch(() => undefined);
+    });
+  };
 
   return (
     <div className={`relative overflow-hidden bg-black ${className}`}>
@@ -86,17 +101,30 @@ export function VideoCard({
         src={currentSrc}
         poster={poster}
         muted={muted}
-        loop={!playingFull}
+        loop
         playsInline
-        autoPlay
         preload="metadata"
         aria-label={title}
-        data-audio-video={audioOnScroll ? "" : undefined}
+        data-click-play=""
         onClick={() => {
-          if (playFullOnClick) setPlayingFull(true);
+          const video = ref.current;
+          if (!video || video.paused) return;
+          video.pause();
         }}
       />
-      {showUnmute ? (
+      {!playing ? (
+        <button
+          type="button"
+          className="absolute inset-0 grid place-items-center bg-black/20"
+          aria-label={`Play ${title}`}
+          onClick={startPlayback}
+        >
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-black shadow-[0_10px_30px_rgba(0,0,0,0.28)]">
+            <PlayIcon />
+          </span>
+        </button>
+      ) : null}
+      {showUnmute && playing ? (
         <button
           type="button"
           className="absolute right-3 bottom-3 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white"
@@ -108,7 +136,6 @@ export function VideoCard({
             video.muted = nextMuted;
             video.dataset.userMuted = nextMuted ? "true" : "false";
             setMuted(nextMuted);
-            if (!nextMuted) void video.play().catch(() => undefined);
           }}
         >
           <MuteIcon muted={muted} />

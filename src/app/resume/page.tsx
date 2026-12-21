@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { categories } from "@/data/works";
-import { Footer } from "@/components/sections/Footer";
+import {
+  contactEmail,
+  contactPhone,
+  contactPhoneHref,
+  resumeFileName,
+  resumeHref,
+} from "@/lib/contact";
 
 export default function ResumePage() {
   return (
-    <main className="bg-[var(--bg)] pt-28">
+    <main className="bg-[var(--bg)] pt-16">
       <section className="mx-auto max-w-3xl px-6 pb-20 md:px-10">
         <p className="text-sm tracking-[0.22em] text-[var(--brand)] uppercase">Resume</p>
-        <h1 className="serif mt-4 text-5xl md:text-7xl">Praveen</h1>
+        <h1 className="serif mt-4 text-5xl md:text-7xl">Praveen Raj M</h1>
         <p className="mt-3 text-xl text-neutral-700">
           Motion designer and video editor
         </p>
@@ -30,17 +36,26 @@ export default function ResumePage() {
 
         <div className="mt-12 flex flex-wrap gap-3">
           <a
-            href="mailto:hello@praveen.studio"
+            href={resumeHref}
+            download={resumeFileName}
             className="rounded-full bg-[var(--brand)] px-5 py-3 text-white"
           >
-            hello@praveen.studio
+            Download resume
           </a>
-          <Link href="/works" className="rounded-full border border-black/10 bg-white px-5 py-3">
+          <a
+            href={`mailto:${contactEmail}`}
+            className="rounded-full border border-black/10 bg-white px-5 py-3"
+          >
+            {contactEmail}
+          </a>
+          <a href={contactPhoneHref} className="rounded-full border border-black/10 bg-white px-5 py-3">
+            {contactPhone}
+          </a>
+          <Link href="/#works" className="rounded-full border border-black/10 bg-white px-5 py-3">
             View works
           </Link>
         </div>
       </section>
-      <Footer />
     </main>
   );
 }

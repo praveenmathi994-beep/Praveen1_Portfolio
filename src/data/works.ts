@@ -185,6 +185,21 @@ export const works: Work[] = [
     description: "An AI-assisted commercial concept with cinematic product motion.",
     featured: true,
   },
+  {
+    slug: "documentary-01",
+    title: "Super Bowl VII",
+    category: "Documentaries",
+    client: "Documentary",
+    description: "A documentary cut on the 1972 Miami Dolphins and the road to Super Bowl VII.",
+    featured: true,
+  },
+  {
+    slug: "documentary-02",
+    title: "Miami Dolphins",
+    category: "Documentaries",
+    client: "Documentary",
+    description: "A franchise documentary covering the early Dolphins years, from the $2.7 million start to the Csonka era.",
+  },
 ];
 
 export const featuredWorks = works.filter((work) => work.featured);
