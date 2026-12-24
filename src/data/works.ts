@@ -26,14 +26,6 @@ export type Work = {
 
 export const works: Work[] = [
   {
-    slug: "main-showreel-2026",
-    title: "Main Showreel 2026",
-    category: "SaaS Animations",
-    client: "Showreel",
-    description: "A cut of motion, explainers, reels, and brand films from the last year.",
-    featured: true,
-  },
-  {
     slug: "blueprint-of-life",
     title: "The Blueprint of Life",
     category: "2D Explainers",
@@ -49,33 +41,12 @@ export const works: Work[] = [
     description: "Motion-led storytelling about where creative work is heading next.",
   },
   {
-    slug: "character-click-01",
-    title: "Character Click",
-    category: "2D Explainers",
-    client: "Motion study",
-    description: "A short character beat built for timing, squash, and personality.",
-  },
-  {
-    slug: "star-animation",
-    title: "Star Animation",
-    category: "2D Explainers",
-    client: "Motion study",
-    description: "A compact animation test focused on shape, rhythm, and finish.",
-  },
-  {
     slug: "cruel-intern",
     title: "Cruel Intern",
     category: "2D Explainers",
     client: "For Loop Showup",
     description: "A character-led short with comic timing and a sharp visual punchline.",
     featured: true,
-  },
-  {
-    slug: "for-loop-showup",
-    title: "For Loop Showup",
-    category: "2D Explainers",
-    client: "For Loop Showup",
-    description: "A short ident that introduces the show with speed and personality.",
   },
   {
     slug: "branding-beez",
@@ -98,13 +69,6 @@ export const works: Work[] = [
     category: "SaaS Animations",
     client: "Go Kacheri",
     description: "A logo reveal built to land in a few seconds and stay memorable.",
-  },
-  {
-    slug: "hook-part",
-    title: "Hook Part",
-    category: "SaaS Animations",
-    client: "SaaS",
-    description: "An opening hook designed to stop the scroll and set up the product.",
   },
   {
     slug: "greylock",
@@ -158,7 +122,7 @@ export const works: Work[] = [
   {
     slug: "koerner-podcast",
     title: "The Koerner Podcast",
-    category: "Podcast Edits",
+    category: "Reels",
     client: "Koerner",
     description: "A podcast reel that keeps the conversation moving without losing the point.",
     vertical: true,
